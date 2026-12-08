@@ -2,14 +2,10 @@
 set -euo pipefail
 [ "$(uname)" = Darwin ] || { echo "awake: macOS only" >&2; exit 1; }
 state=${XDG_STATE_HOME:-$HOME/.local/state}/awake
-job=gui/$(id -u)/com.adgoolsb.awake
+rule=/etc/sudoers.d/awake
 
 set_sleep() {
-  if [ -t 0 ]; then
-    sudo pmset -a disablesleep "$1"
-  else
-    osascript -e "do shell script \"/usr/bin/pmset -a disablesleep $1\" with prompt \"awake needs your password to change sleep.\" with administrator privileges" >/dev/null
-  fi
+  sudo -n /usr/bin/pmset -a disablesleep "$1" || { echo "awake: pmset needs passwordless sudo; run awake setup" >&2; exit 1; }
 }
 
 stop_caffeinate() {
@@ -24,13 +20,11 @@ case ${1:-status} in
     set_sleep 1
     mkdir -p "$(dirname "$state")"
     touch "$state"
-    launchctl kickstart -k "$job"
     echo "awake on"
     ;;
   off)
     set_sleep 0
     rm -f "$state"
-    launchctl kickstart -k "$job"
     stop_caffeinate
     echo "awake off"
     ;;
@@ -39,15 +33,14 @@ case ${1:-status} in
     pmset -g | awk '$1=="SleepDisabled"'
     pmset -g assertions | grep -E '^ +pid [0-9]+.*(PreventUserIdleSystemSleep|PreventSystemSleep|PreventUserIdleDisplaySleep)' || true
     ;;
-  watch)
-    while :; do
-      if [ -e "$state" ]; then
-        /usr/bin/caffeinate -dim -t 75 &
-        sleep 60
-      else
-        sleep 60
-      fi
-    done
+  setup)
+    tmp=$(mktemp)
+    trap 'rm -f "$tmp"' EXIT
+    printf '%s ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1\n' "$(id -un)" > "$tmp"
+    /usr/sbin/visudo -cqf "$tmp"
+    osascript -e "do shell script \"/usr/bin/install -m 0440 -o root -g wheel '$tmp' $rule\" with prompt \"awake needs your password once so it can change sleep settings without asking.\" with administrator privileges" >/dev/null
+    sudo -n -l /usr/bin/pmset -a disablesleep 1 >/dev/null
+    echo "awake setup done"
     ;;
-  *) echo "usage: awake [on|off|status]" >&2; exit 2 ;;
+  *) echo "usage: awake [on|off|status|setup]" >&2; exit 2 ;;
 esac
