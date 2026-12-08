@@ -42,7 +42,8 @@ case ${1:-status} in
   watch)
     while :; do
       if [ -e "$state" ]; then
-        /usr/bin/caffeinate -dim -t 60
+        /usr/bin/caffeinate -dim -t 75 &
+        sleep 60
       else
         sleep 60
       fi
