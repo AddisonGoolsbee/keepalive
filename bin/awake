@@ -12,7 +12,7 @@ stop_caffeinate() {
   local pids
   pids=$(pgrep -x caffeinate) || return 0
   ps -o pid=,ppid=,command= -p "${pids//$'\n'/,}"
-  kill $pids
+  kill $pids || true
 }
 
 case ${1:-status} in
