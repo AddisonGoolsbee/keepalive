@@ -4,6 +4,14 @@ set -euo pipefail
 state=${XDG_STATE_HOME:-$HOME/.local/state}/awake
 job=gui/$(id -u)/com.adgoolsb.awake
 
+set_sleep() {
+  if [ -t 0 ]; then
+    sudo pmset -a disablesleep "$1"
+  else
+    osascript -e "do shell script \"/usr/bin/pmset -a disablesleep $1\" with prompt \"awake needs your password to change sleep.\" with administrator privileges" >/dev/null
+  fi
+}
+
 stop_caffeinate() {
   local pids
   pids=$(pgrep -x caffeinate) || return 0
@@ -13,14 +21,14 @@ stop_caffeinate() {
 
 case ${1:-status} in
   on)
-    sudo pmset -a disablesleep 1
+    set_sleep 1
     mkdir -p "$(dirname "$state")"
     touch "$state"
     launchctl kickstart -k "$job"
     echo "awake on"
     ;;
   off)
-    sudo pmset -a disablesleep 0
+    set_sleep 0
     rm -f "$state"
     launchctl kickstart -k "$job"
     stop_caffeinate
