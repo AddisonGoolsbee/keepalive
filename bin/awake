@@ -36,7 +36,6 @@ case ${1:-status} in
       if [ -e "$state" ]; then
         /usr/bin/caffeinate -dim -t 60
       else
-        stop_caffeinate
         sleep 60
       fi
     done
