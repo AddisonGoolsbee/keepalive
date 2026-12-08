@@ -23,7 +23,7 @@ end
 
 local function refresh()
   local on = isOn()
-  M.bar:setTitle(on and "☀︎" or "☾")
+  M.bar:setTitle(on and "☀︎" or "☁︎")
   M.bar:setTooltip(on and "awake on" or "awake off")
 end
 
