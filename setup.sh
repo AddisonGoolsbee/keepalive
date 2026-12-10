@@ -10,4 +10,4 @@ ln -sfn "$here/awake.lua" "$HOME/.hammerspoon/awake.lua"
 [[ -d /Applications/Hammerspoon.app ]] || brew install --cask --quiet hammerspoon
 [[ -e $HOME/.hammerspoon/init.lua ]] || print -r -- 'hs.autoLaunch(true)
 awakeMenu = require("awake")' > "$HOME/.hammerspoon/init.lua"
-pgrep -x Hammerspoon >/dev/null || open -g -a Hammerspoon
+pgrep -x Hammerspoon >/dev/null || open -g /Applications/Hammerspoon.app
