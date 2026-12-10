@@ -1,11 +1,11 @@
 #!/bin/bash
 set -euo pipefail
-[ "$(uname)" = Darwin ] || { echo "awake: macOS only" >&2; exit 1; }
-state=${XDG_STATE_HOME:-$HOME/.local/state}/awake
-rule=/etc/sudoers.d/awake
+[ "$(uname)" = Darwin ] || { echo "keepalive: macOS only" >&2; exit 1; }
+state=${XDG_STATE_HOME:-$HOME/.local/state}/keepalive
+rule=/etc/sudoers.d/keepalive
 
 set_sleep() {
-  sudo -n /usr/bin/pmset -a disablesleep "$1" || { echo "awake: pmset needs passwordless sudo; run awake setup" >&2; exit 1; }
+  sudo -n /usr/bin/pmset -a disablesleep "$1" || { echo "keepalive: pmset needs passwordless sudo; run keepalive setup" >&2; exit 1; }
 }
 
 stop_caffeinate() {
@@ -20,16 +20,16 @@ case ${1:-status} in
     set_sleep 1
     mkdir -p "$(dirname "$state")"
     touch "$state"
-    echo "awake on"
+    echo "keepalive on"
     ;;
   off)
     set_sleep 0
     rm -f "$state"
     stop_caffeinate
-    echo "awake off"
+    echo "keepalive off"
     ;;
   status)
-    if [ -e "$state" ]; then echo "awake on"; else echo "awake off"; fi
+    if [ -e "$state" ]; then echo "keepalive on"; else echo "keepalive off"; fi
     pmset -g | awk '$1=="SleepDisabled"'
     pmset -g assertions | grep -E '^ +pid [0-9]+.*(PreventUserIdleSystemSleep|PreventSystemSleep|PreventUserIdleDisplaySleep)' || true
     ;;
@@ -38,9 +38,9 @@ case ${1:-status} in
     trap 'rm -f "$tmp"' EXIT
     printf '%s ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1\n' "$(id -un)" > "$tmp"
     /usr/sbin/visudo -cqf "$tmp"
-    osascript -e "do shell script \"/usr/bin/install -m 0440 -o root -g wheel '$tmp' $rule\" with prompt \"awake needs your password once so it can change sleep settings without asking.\" with administrator privileges" >/dev/null
+    osascript -e "do shell script \"/usr/bin/install -m 0440 -o root -g wheel '$tmp' $rule\" with prompt \"keepalive needs your password once so it can change sleep settings without asking.\" with administrator privileges" >/dev/null
     sudo -n -l /usr/bin/pmset -a disablesleep 1 >/dev/null
-    echo "awake setup done"
+    echo "keepalive setup done"
     ;;
-  *) echo "usage: awake [on|off|status|setup]" >&2; exit 2 ;;
+  *) echo "usage: keepalive [on|off|status|setup]" >&2; exit 2 ;;
 esac

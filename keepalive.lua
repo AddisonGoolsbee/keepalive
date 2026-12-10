@@ -1,12 +1,12 @@
 local home = os.getenv("HOME")
-local awake = home .. "/.local/bin/awake"
+local keepalive = home .. "/.local/bin/keepalive"
 local stateDir = home .. "/.local/state"
-local stateFile = stateDir .. "/awake"
+local stateFile = stateDir .. "/keepalive"
 local caffeinateArgs = { "-dim", "-w", tostring(hs.processInfo.processID) }
 local caffeinateCommand = "/usr/bin/caffeinate " .. table.concat(caffeinateArgs, " ")
 
 local M = {}
-M.bar = hs.menubar.new(true, "com.adgoolsb.awake")
+M.bar = hs.menubar.new(true, "com.adgoolsb.keepalive")
 
 local function isOn()
   return hs.fs.attributes(stateFile) ~= nil
@@ -24,7 +24,7 @@ end
 local function refresh()
   local on = isOn()
   M.bar:setTitle(on and "☀︎" or "☁︎")
-  M.bar:setTooltip(on and "awake on" or "awake off")
+  M.bar:setTooltip(on and "keepalive on" or "keepalive off")
 end
 
 local enforce
@@ -48,7 +48,7 @@ enforce = function()
   local want = on and "1" or "0"
   if sleepDisabled() ~= want then
     local _, ok = hs.execute("/usr/bin/sudo -n /usr/bin/pmset -a disablesleep " .. want)
-    if not ok then hs.alert.show("awake: pmset needs passwordless sudo, run Set up from the menu", 6) end
+    if not ok then hs.alert.show("keepalive: pmset needs passwordless sudo, run Set up from the menu", 6) end
   end
   local running = M.caffeinate and M.caffeinate:isRunning()
   if on and not running then startCaffeinate() end
@@ -57,19 +57,19 @@ enforce = function()
 end
 
 local function run(mode)
-  M.task = hs.task.new(awake, function(code, out, err)
+  M.task = hs.task.new(keepalive, function(code, out, err)
     M.task = nil
     enforce()
-    if code ~= 0 then hs.alert.show("awake " .. mode .. " failed: " .. (err ~= "" and err or out), 6) end
+    if code ~= 0 then hs.alert.show("keepalive " .. mode .. " failed: " .. (err ~= "" and err or out), 6) end
   end, { mode })
   M.task:start()
 end
 
 local function menu()
-  local out = hs.execute(awake .. " status")
+  local out = hs.execute(keepalive .. " status")
   local on = isOn()
   local items = {
-    { title = on and "Awake: on" or "Awake: off", disabled = true },
+    { title = on and "Keepalive: on" or "Keepalive: off", disabled = true },
     { title = out:match("SleepDisabled%s+(%d)") == "1" and "System sleep disabled" or "System sleep allowed", disabled = true },
   }
   local holders, keys = {}, {}
