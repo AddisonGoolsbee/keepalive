@@ -6,6 +6,8 @@ local caffeinateArgs = { "-dim", "-w", tostring(hs.processInfo.processID) }
 local caffeinateCommand = "/usr/bin/caffeinate " .. table.concat(caffeinateArgs, " ")
 
 local M = {}
+-- A new item lands leftmost, which on a full notched menu bar is behind the notch, so pin it near the right edge.
+hs.settings.set("NSStatusItem Preferred Position com.adgoolsb.keepalive", 280)
 M.bar = hs.menubar.new(true, "com.adgoolsb.keepalive")
 
 local function isOn()
